@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch App</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    /* Stopwatch Circle */
+    .circle {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: conic-gradient(#00c6ff, #0072ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px auto;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .time {
+      font-size: 2rem;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 20px;
+      border-radius: 12px;
+    }
+
+    /* Buttons */
+    .buttons {
+      margin: 15px 0;
+    }
+
+    button {
+      padding: 10px 18px;
+      margin: 5px;
+      border: none;
+      border-radius: 25px;
+      background: linear-gradient(90deg, #0072ff, #00c6ff);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+    }
+
+    /* Lap list */
+    .laps {
+      margin-top: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .laps p {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⏱ Stopwatch</h1>
+    <div class="circle">
+      <div class="time" id="display">00:00:00</div>
+    </div>
+
+    <div class="buttons">
+      <button onclick="startStop()">Start</button>
+      <button onclick="lap()">Lap</button>
+      <button onclick="reset()">Reset</button>
+    </div>
+
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime, updatedTime, difference = 0;
+    let timerInterval;
+    let running = false;
+    let lapCounter = 1;
+
+    function updateDisplay() {
+      updatedTime = new Date().getTime();
+      difference = updatedTime - startTime;
+
+      let hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+      let minutes = Math.floor((difference / (1000 * 60)) % 60);
+      let seconds = Math.floor((difference / 1000) % 60);
+
+      hours = (hours < 10) ? "0" + hours : hours;
+      minutes = (minutes < 10) ? "0" + minutes : minutes;
+      seconds = (seconds < 10) ? "0" + seconds : seconds;
+
+      document.getElementById("display").innerText = 
+        `${hours}:${minutes}:${seconds}`;
+    }
+
+    function startStop() {
+      if (!running) {
+        startTime = new Date().getTime() - difference;
+        timerInterval = setInterval(updateDisplay, 1000);
+        running = true;
+        document.querySelector(".buttons button").innerText = "Pause";
+      } else {
+        clearInterval(timerInterval);
+        running = false;
+        document.querySelector(".buttons button").innerText = "Start";
+      }
+    }
+
+    function reset() {
+      clearInterval(timerInterval);
+      running = false;
+      difference = 0;
+      document.getElementById("display").innerText = "00:00:00";
+      document.querySelector(".buttons button").innerText = "Start";
+      document.getElementById("laps").innerHTML = "";
+      lapCounter = 1;
+    }
+
+    function lap() {
+      if (running) {
+        let lapTime = document.getElementById("display").innerText;
+        let lapEntry = document.createElement("p");
+        lapEntry.innerText = `Lap ${lapCounter++}: ${lapTime}`;
+        document.getElementById("laps").appendChild(lapEntry);
+      }
+    }
+  </script>
+</body>
+</html>
